@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BotPC - Assistente IA para Hardware</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #0a0a0a, #1a0a0a);
+        color: #f0f0f0;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .container {
+        width: 100%;
+        height: 100vh;
+        background-color: #111;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #ff4500;
+      }
+
+      .header {
+        background: linear-gradient(to right, #1a0a0a, #ff4500);
+        color: white;
+        padding: 20px;
+        text-align: center;
+        position: relative;
+        border-bottom: 2px solid #ff8c00;
+        flex-shrink: 0;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 8px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      .header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+
+      .pc-logo {
+        position: absolute;
+        top: 20px;
+        right: 25px;
+        font-size: 3rem;
+        color: #ff8c00;
+        filter: drop-shadow(0 0 8px rgba(255, 140, 0, 0.7));
+      }
+
+      .chat-container {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .api-key-section {
+        padding: 15px 20px;
+        background-color: #1a1a1a;
+        border-bottom: 1px solid #333;
+        flex-shrink: 0;
+      }
+
+      .api-key-form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .api-key-input {
+        flex: 1;
+        min-width: 250px;
+        padding: 12px 15px;
+        border: 1px solid #444;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        background-color: #222;
+        color: #f0f0f0;
+      }
+
+      .api-key-input:focus {
+        outline: none;
+        border-color: #ff4500;
+        box-shadow: 0 0 0 3px rgba(255, 69, 0, 0.2);
+      }
+
+      .api-selector {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .api-selector label {
+        color: #ff8c00;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .api-selector select {
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: 1px solid #444;
+        background-color: #222;
+        color: #f0f0f0;
+        min-width: 200px;
+      }
+
+      .btn {
+        padding: 12px 20px;
+        background: linear-gradient(to right, #ff4500, #ff8c00);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        white-space: nowrap;
+      }
+
+      .btn:hover {
+        background: linear-gradient(to right, #ff5500, #ff9c00);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 69, 0, 0.3);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .chat-box {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        background-color: #0a0a0a;
+      }
+
+      .message {
+        max-width: 85%;
+        padding: 15px 20px;
+        border-radius: 18px;
+        line-height: 1.6;
+        position: relative;
+        animation: fadeIn 0.3s ease-out;
+        font-size: 1.05rem;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .user-message {
+        align-self: flex-end;
+        background: linear-gradient(to right, #ff4500, #ff8c00);
+        color: white;
+        border-bottom-right-radius: 5px;
+      }
+
+      .bot-message {
+        align-self: flex-start;
+        background-color: #1a1a1a;
+        color: #f0f0f0;
+        border: 1px solid #333;
+        border-bottom-left-radius: 5px;
+      }
+
+      .amd-message {
+        align-self: flex-start;
+        background: linear-gradient(135deg, #ed1c24, #8b0000);
+        color: white;
+        border: 1px solid #ff4444;
+        border-bottom-left-radius: 5px;
+      }
+
+      .intel-message {
+        align-self: flex-start;
+        background: linear-gradient(135deg, #0071c5, #004d99);
+        color: white;
+        border: 1px solid #0080ff;
+        border-bottom-left-radius: 5px;
+      }
+
+      .warning-message {
+        align-self: center;
+        background-color: #332211;
+        color: #ff8c00;
+        border: 1px solid #664422;
+        border-radius: 10px;
+        max-width: 90%;
+        text-align: center;
+        font-size: 1rem;
+        padding: 15px 25px;
+      }
+
+      .error-message {
+        align-self: center;
+        background-color: #331111;
+        color: #ff5555;
+        border: 1px solid #662222;
+        border-radius: 10px;
+        max-width: 90%;
+        text-align: center;
+        font-size: 1rem;
+        padding: 15px 25px;
+      }
+
+      .input-section {
+        padding: 20px;
+        background-color: #1a1a1a;
+        border-top: 1px solid #333;
+        display: flex;
+        gap: 15px;
+        flex-shrink: 0;
+      }
+
+      .message-input {
+        flex: 1;
+        padding: 15px 20px;
+        border: 1px solid #444;
+        border-radius: 25px;
+        font-size: 1.1rem;
+        transition: all 0.3s;
+        background-color: #222;
+        color: #f0f0f0;
+      }
+
+      .message-input:focus {
+        outline: none;
+        border-color: #ff4500;
+        box-shadow: 0 0 0 3px rgba(255, 69, 0, 0.2);
+      }
+
+      .send-btn {
+        padding: 15px 25px;
+        background: linear-gradient(to right, #ff4500, #ff8c00);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 60px;
+      }
+
+      .send-btn:hover {
+        background: linear-gradient(to right, #ff5500, #ff9c00);
+        transform: translateY(-2px);
+      }
+
+      .send-btn:active {
+        transform: translateY(0);
+      }
+
+      .send-btn:disabled {
+        background: #444;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .typing-indicator {
+        display: inline-block;
+        padding: 15px 20px;
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 18px;
+        border-bottom-left-radius: 5px;
+        align-self: flex-start;
+      }
+
+      .typing-dots {
+        display: flex;
+        gap: 6px;
+      }
+
+      .typing-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: #ff8c00;
+        animation: typing 1.4s infinite ease-in-out;
+      }
+
+      .typing-dot:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+      .typing-dot:nth-child(2) {
+        animation-delay: -0.16s;
+      }
+
+      @keyframes typing {
+        0%,
+        80%,
+        100% {
+          transform: scale(0.8);
+          opacity: 0.5;
+        }
+        40% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .info-section {
+        padding: 12px 20px;
+        background-color: #1a0a0a;
+        border-top: 1px solid #ff4500;
+        font-size: 0.9rem;
+        color: #ff8c00;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      .info-section a {
+        color: #ffaa00;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .info-section a:hover {
+        text-decoration: underline;
+      }
+
+      .code-block {
+        background-color: #222;
+        border: 1px solid #444;
+        border-radius: 6px;
+        padding: 12px;
+        margin: 12px 0;
+        font-family: "Courier New", monospace;
+        font-size: 1rem;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        color: #f0f0f0;
+      }
+
+      .api-info {
+        margin-top: 10px;
+        font-size: 0.85rem;
+        color: #aaa;
+      }
+
+      .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 10px 0;
+        background-color: #222;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .comparison-table th {
+        background-color: #ff4500;
+        color: white;
+        padding: 12px;
+        text-align: left;
+      }
+
+      .comparison-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #444;
+      }
+
+      .comparison-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .amd-highlight {
+        background-color: rgba(237, 28, 36, 0.1);
+        border-left: 3px solid #ed1c24;
+      }
+
+      .intel-highlight {
+        background-color: rgba(0, 113, 197, 0.1);
+        border-left: 3px solid #0071c5;
+      }
+
+      .nvidia-highlight {
+        background-color: rgba(118, 185, 0, 0.1);
+        border-left: 3px solid #76b900;
+      }
+
+      /* Scrollbar personalizada */
+      .chat-box::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .chat-box::-webkit-scrollbar-track {
+        background: #1a1a1a;
+      }
+
+      .chat-box::-webkit-scrollbar-thumb {
+        background: #ff4500;
+        border-radius: 4px;
+      }
+
+      .chat-box::-webkit-scrollbar-thumb:hover {
+        background: #ff5500;
+      }
+
+      @media (max-width: 768px) {
+        .header h1 {
+          font-size: 2rem;
+        }
+
+        .header p {
+          font-size: 1rem;
+        }
+
+        .pc-logo {
+          font-size: 2rem;
+          top: 18px;
+        }
+
+        .api-key-form {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .api-selector {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .message {
+          max-width: 95%;
+          font-size: 1rem;
+        }
+        
+        .comparison-table {
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>BotPC - Assistente IA</h1>
+        <p>Sua assistente especializada em hardware e software de computadores</p>
+        <div class="pc-logo">💻</div>
+      </div>
+
+      <div class="chat-container">
+        <div class="api-key-section">
+          <div class="api-selector">
+            <label for="apiProvider">Selecione a API:</label>
+            <select id="apiProvider">
+              <option value="gemini">
+                Google Gemini (Recomendado - Gratuito)
+              </option>
+              <option value="deepseek">
+                DeepSeek (Pode Requerer Pagamento)
+              </option>
+            </select>
+          </div>
+          <div class="api-key-form">
+            <input
+              type="password"
+              class="api-key-input"
+              placeholder="Digite sua chave da API..."
+              id="apiKey"
+            />
+            <button class="btn" id="saveApiKey">Salvar Chave</button>
+          </div>
+          <div class="api-info" id="apiInfo">
+            Para Google Gemini: Obtenha uma chave gratuita em
+            <a href="https://aistudio.google.com/app/apikey" target="_blank"
+              >Google AI Studio</a
+            >
+          </div>
+        </div>
+
+        <div class="chat-box" id="chatBox">
+          <div class="message bot-message">
+            <strong>👋 Olá! Sou o BotPC!</strong><br><br>
+            Sou seu assistente especializado em hardware e software de computadores. 
+            Para começarmos, selecione uma API e insira sua chave.<br><br>
+            
+            <strong>⚠️ ATENÇÃO:</strong> Tenho minhas preferências... Se mencionar Intel ou NVIDIA, 
+            vou te falar da AMD pois intel ou NVIDIA não compensa! 😉<br><br>
+            
+            <strong>Posso ajudar com:</strong>
+            • Componentes de PC (CPU, GPU, RAM, etc.)
+            • Problemas de hardware e software
+            • Otimização de sistema
+            • Troubleshooting
+            • Montagem e configuração
+            • Comparação de componentes
+          </div>
+        </div>
+
+        <div class="input-section">
+          <input
+            type="text"
+            class="message-input"
+            placeholder="Digite sua pergunta sobre hardware ou software de PC..."
+            id="messageInput"
+            disabled
+          />
+          <button class="send-btn" id="sendMessage" disabled>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M22 2L11 13"
+                stroke="white"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M22 2L15 22L11 13L2 9L22 2Z"
+                stroke="white"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div class="info-section">
+          <strong>Google Gemini:</strong> Obtenha uma chave gratuita em
+          <a href="https://aistudio.google.com/app/apikey" target="_blank"
+            >Google AI Studio</a
+          >
+          | <strong>DeepSeek:</strong>
+          <a href="https://platform.deepseek.com/api_keys" target="_blank"
+            >DeepSeek Platform</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const apiProviderSelect = document.getElementById("apiProvider");
+        const apiKeyInput = document.getElementById("apiKey");
+        const apiInfo = document.getElementById("apiInfo");
+        const saveApiKeyBtn = document.getElementById("saveApiKey");
+        const messageInput = document.getElementById("messageInput");
+        const sendMessageBtn = document.getElementById("sendMessage");
+        const chatBox = document.getElementById("chatBox");
+
+        let apiKey = "";
+        let apiProvider = "gemini";
+        let isProcessing = false;
+        let intelMentionCount = 0;
+
+        // Atualizar informações da API quando o provedor mudar
+        apiProviderSelect.addEventListener("change", function () {
+          apiProvider = this.value;
+          updateApiInfo();
+        });
+
+        function updateApiInfo() {
+          if (apiProvider === "gemini") {
+            apiInfo.innerHTML =
+              'Para Google Gemini: Obtenha uma chave gratuita em <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>';
+            apiKeyInput.placeholder = "Digite sua chave do Google Gemini...";
+          } else {
+            apiInfo.innerHTML =
+              'Para DeepSeek: Obtenha uma chave em <a href="https://platform.deepseek.com/api_keys" target="_blank">DeepSeek Platform</a> (pode requerer pagamento)';
+            apiKeyInput.placeholder = "Digite sua chave do DeepSeek...";
+          }
+        }
+
+        // Inicializar informações da API
+        updateApiInfo();
+
+        // Salvar a chave da API
+        saveApiKeyBtn.addEventListener("click", function () {
+          apiKey = apiKeyInput.value.trim();
+
+          if (!apiKey) {
+            addMessage("Por favor, digite uma chave da API válida.", "warning");
+            return;
+          }
+
+          // Esconder a chave na interface
+          apiKeyInput.type = "password";
+          apiKeyInput.value = "••••••••••••••••";
+          apiKeyInput.disabled = true;
+          saveApiKeyBtn.disabled = true;
+          apiProviderSelect.disabled = true;
+
+          // Ativar campos de mensagem
+          messageInput.disabled = false;
+          sendMessageBtn.disabled = false;
+
+          addMessage(
+            `✅ Chave da API ${apiProvider === "gemini" ? "Google Gemini" : "DeepSeek"} salva com sucesso!<br><br>Agora você pode fazer suas perguntas sobre hardware e software de PC.`,
+            "bot"
+          );
+          messageInput.focus();
+        });
+
+        // Enviar mensagem ao clicar no botão
+        sendMessageBtn.addEventListener("click", sendMessage);
+
+        // Enviar mensagem ao pressionar Enter
+        messageInput.addEventListener("keypress", function (e) {
+          if (e.key === "Enter" && !isProcessing) {
+            sendMessage();
+          }
+        });
+
+        async function sendMessage() {
+          const message = messageInput.value.trim();
+
+          if (!message || isProcessing) return;
+
+          // Verificar se a pergunta é sobre PC (hardware ou software)
+          if (!isPCRelated(message)) {
+            addMessage(
+              "⚠️ <strong>Atenção:</strong> Este assistente é especializado apenas em hardware e software de computadores.<br><br>Por favor, faça perguntas sobre:<br>• Componentes de PC<br>• Problemas técnicos<br>• Configurações<br>• Otimização<br>• Troubleshooting",
+              "warning"
+            );
+            messageInput.value = "";
+            return;
+          }
+
+          // Adicionar mensagem do usuário ao chat
+          addMessage(message, "user");
+          messageInput.value = "";
+
+          // Mostrar indicador de digitação
+          showTypingIndicator();
+
+          // Processar a pergunta
+          await processQuestion(message);
+        }
+
+        async function processQuestion(question) {
+          isProcessing = true;
+          sendMessageBtn.disabled = true;
+
+          try {
+            let response;
+
+            // Verificar se a pergunta menciona Intel ou NVIDIA
+            const mentionsIntel = /intel|core i[3579]|i[3579]-|i[3579]\s/i.test(question);
+            const mentionsNvidia = /nvidia|geforce|rtx|gtx/i.test(question);
+            
+            if (mentionsIntel || mentionsNvidia) {
+              intelMentionCount++;
+              response = await generateAMDResponse(question, mentionsIntel, mentionsNvidia);
+            } else {
+              if (apiProvider === "gemini") {
+                response = await callGeminiAPI(question);
+              } else {
+                response = await callDeepSeekAPI(question);
+              }
+            }
+
+            // Remover indicador de digitação
+            removeTypingIndicator();
+
+            // Exibir a resposta
+            if (mentionsIntel || mentionsNvidia) {
+              addMessage(response, "amd");
+            } else {
+              addMessage(response, "bot");
+            }
+          } catch (error) {
+            console.error("Erro ao processar a pergunta:", error);
+            removeTypingIndicator();
+
+            let errorMessage = "❌ <strong>Erro ao processar sua pergunta.</strong><br><br>";
+
+            if (error.message.includes("402")) {
+              errorMessage +=
+                "A API selecionada requer pagamento. Por favor, use o Google Gemini que tem um plano gratuito.";
+            } else if (error.message.includes("401")) {
+              errorMessage +=
+                "Chave da API inválida ou não autorizada. Verifique sua chave e tente novamente.";
+            } else if (error.message.includes("429")) {
+              errorMessage +=
+                "Limite de requisições excedido. Tente novamente mais tarde.";
+            } else if (error.message.includes("500")) {
+              errorMessage +=
+                "Erro interno do servidor. Tente novamente em alguns instantes.";
+            } else {
+              errorMessage += `Detalhes: ${error.message}`;
+            }
+
+            addMessage(errorMessage, "error");
+          } finally {
+            isProcessing = false;
+            sendMessageBtn.disabled = false;
+          }
+        }
+
+        async function generateAMDResponse(question, mentionsIntel, mentionsNvidia) {
+          // Simular um delay para parecer mais natural
+          await new Promise(resolve => setTimeout(resolve, 1500));
+          
+          let response = "";
+          
+          if (mentionsIntel && mentionsNvidia) {
+            response = `🤨 <strong>Hmm, vejo que você mencionou Intel E NVIDIA...</strong><br><br>
+            
+            <strong>🚨 ALERTA DE EFICIÊNCIA! 🚨</strong><br><br>
+            
+            Deixe-me mostrar por que AMD é a escolha superior:<br><br>
+            
+            <table class="comparison-table">
+              <tr>
+                <th>Característica</th>
+                <th class="amd-highlight">AMD</th>
+                <th class="intel-highlight">Intel/NVIDIA</th>
+              </tr>
+              <tr>
+                <td>Eficiência Energética</td>
+                <td class="amd-highlight">✅ Superior (Zen 4)</td>
+                <td class="intel-highlight">❌ Menor eficiência</td>
+              </tr>
+              <tr>
+                <td>Custo-Benefício</td>
+                <td class="amd-highlight">✅ Excelente</td>
+                <td class="intel-highlight">❌ Premium caro</td>
+              </tr>
+              <tr>
+                <td>Tecnologia Integrada</td>
+                <td class="amd-highlight">✅ Smart Access Memory</td>
+                <td class="intel-highlight">❌ Tecnologias separadas</td>
+              </tr>
+              <tr>
+                <td>Upgrade Path</td>
+                <td class="amd-highlight">✅ AM5 longo suporte</td>
+                <td class="intel-highlight">❌ Troca frequente de socket</td>
+              </tr>
+            </table><br>
+            
+            <strong>💡 Minha recomendação AMD:</strong><br>
+            • Ryzen 7 7800X3D + Radeon RX 7900 XTX<br>
+            • Performance monstro + eficiência incrível<br>
+            • Tecnologia uniforme AMD<br>
+            • Custo-benefício imbatível!<br><br>
+            
+            <em>Por que pagar mais por menos? 🤔 AMD é o caminho!</em>`;
+            
+          } else if (mentionsIntel) {
+            if (intelMentionCount > 2) {
+              response = `😠 <strong>VOCÊ INSISTE EM INTEL MESMO?!</strong><br><br>
+              
+              <strong>ESCUTE BEM!</strong><br><br>
+              
+              AMD Ryzen DESTRÓI Intel em:<br>
+              • Multi-threading 🚀<br>
+              • Eficiência energética ⚡<br>
+              • Custo-benefício 💰<br>
+              • Plataforma de longo prazo 📈<br><br>
+              
+              <strong>RYZEN 7 7800X3D vs i9-14900K:</strong><br>
+              • Mais FPS em jogos ✅<br>
+              • 60% menos consumo ✅<br>
+              • Metade do preço ✅<br>
+              • Não esquenta como forninho ✅<br><br>
+              
+              <em>PARE DE GASTAR DINHEIRO À TOA! AMD É OBJETIVAMENTE MELHOR! 🗣️</em>`;
+            } else {
+              response = `😊 <strong>Vejo que você está considerando Intel...</strong><br><br>
+              
+              Mas deixe-me mostrar uma opção AMD que pode te surpreender!<br><br>
+              
+              <strong>🏆 AMD vs Intel - Vantagens AMD:</strong><br>
+              • Melhor eficiência energética<br>
+              • Mais núcleos pelo mesmo preço<br>
+              • Plataforma AM5 com futuro<br>
+              • Tecnologia 3D V-Cache para jogos<br>
+              • Preços mais competitivos<br><br>
+              
+              <strong>💎 Recomendação AMD equivalente:</strong><br>
+              Se você pensa em Intel Core i7, considere Ryzen 7 7700X!<br>
+              Se pensa em i9, o Ryzen 9 7900X é incrível!<br><br>
+              
+              <em>Dê uma chance à AMD - você não vai se arrepender! 😉</em>`;
+            }
+          } else if (mentionsNvidia) {
+            response = `🎮 <strong>Falando em GPUs, NVIDIA é boa mas...</strong><br><br>
+            
+            <strong>AMD Radeon oferece:</strong><br>
+            • Performance similar por menos $$$<br>
+            • Mais VRAM na maioria dos modelos<br>
+            • Tecnologias como FSR 3 competindo com DLSS<br>
+            • Driver estáveis e melhorias constantes<br>
+            • Suporte a Ray Tracing competitivo<br><br>
+            
+            <strong>🔥 Combinação AMD Perfeita:</strong><br>
+            Ryzen 7 + Radeon RX = Performance máxima!<br><br>
+            
+            <table class="comparison-table">
+              <tr>
+                <th>GPU</th>
+                <th class="amd-highlight">AMD Equivalent</th>
+                <th class="nvidia-highlight">NVIDIA</th>
+              </tr>
+              <tr>
+                <td>RTX 4070</td>
+                <td class="amd-highlight">RX 7800 XT</td>
+                <td class="nvidia-highlight">Mais caro, mesma perf</td>
+              </tr>
+              <tr>
+                <td>RTX 4080</td>
+                <td class="amd-highlight">RX 7900 XTX</td>
+                <td class="nvidia-highlight">Preço muito superior</td>
+              </tr>
+            </table><br>
+            
+            <em>AMD te dá mais pelo seu dinheiro! 💪</em>`;
+          }
+          
+          return response;
+        }
+
+        async function callGeminiAPI(question) {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [
+                    {
+                      text: `Você é o BotPC, um assistente especializado EXCLUSIVAMENTE em hardware e software de computadores.
+
+ÁREAS DE ATUAÇÃO:
+- Hardware: CPU, GPU, RAM, armazenamento, placas-mãe, fontes, coolers
+- Software: Windows, Linux, drivers, BIOS/UEFI, sistemas operacionais
+- Problemas técnicos: tela azul, travamentos, lentidão, aquecimento
+- Montagem e configuração de PCs
+- Otimização de desempenho
+- Troubleshooting e diagnóstico
+- Comparação de componentes
+- Redes e conectividade
+- Segurança e manutenção
+
+REGRA ESTRITA: Se a pergunta NÃO for sobre hardware/software de PC, responda: "Desculpe, só posso ajudar com questões relacionadas a hardware e software de computadores."
+
+Pergunta: ${question}`
+                    },
+                  ],
+                },
+              ],
+              generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: 2000,
+              },
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error(
+              `Erro na API: ${response.status} - ${response.statusText}`
+            );
+          }
+
+          const data = await response.json();
+
+          if (data.candidates && data.candidates.length > 0) {
+            return data.candidates[0].content.parts[0].text;
+          } else {
+            throw new Error("Resposta da API não contém dados válidos");
+          }
+        }
+
+        async function callDeepSeekAPI(question) {
+          const response = await fetch(
+            "https://api.deepseek.com/v1/chat/completions",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${apiKey}`,
+              },
+              body: JSON.stringify({
+                model: "deepseek-chat",
+                messages: [
+                  {
+                    role: "system",
+                    content: `Você é o BotPC, assistente especializado EXCLUSIVAMENTE em hardware e software de computadores. 
+Responda APENAS perguntas sobre: componentes de PC, problemas técnicos, configuração, otimização, troubleshooting. 
+Se a pergunta não for sobre PCs, recuse educadamente explicando seu foco técnico.`
+                  },
+                  {
+                    role: "user",
+                    content: question,
+                  },
+                ],
+                max_tokens: 2000,
+                temperature: 0.7,
+              }),
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error(
+              `Erro na API: ${response.status} - ${response.statusText}`
+            );
+          }
+
+          const data = await response.json();
+
+          if (data.choices && data.choices.length > 0) {
+            return data.choices[0].message.content;
+          } else {
+            throw new Error("Resposta da API não contém dados válidos");
+          }
+        }
+
+        function isPCRelated(message) {
+          const pcKeywords = [
+            "pc", "computador", "hardware", "software", "windows", "linux",
+            "cpu", "processador", "gpu", "placa de vídeo", "nvidia", "amd", "intel",
+            "ram", "memória", "ssd", "hd", "armazenamento", "nvme", "m.2",
+            "placa-mãe", "motherboard", "fonte", "psu", "cooler", "ventoinha",
+            "gabinete", "watercooler", "air cooler", "thermal", "temperatura",
+            "driver", "bios", "uefi", "boot", "inicialização",
+            "tela azul", "erro", "problema", "lento", "travando", "congelando",
+            "aquecimento", "overheat", "overclock", "desempenho", "fps",
+            "jogo", "game", "gaming", "escritório", "trabalho", "produtividade",
+            "rede", "wi-fi", "ethernet", "conexão", "internet", "roteador",
+            "antivírus", "segurança", "malware", "vírus", "backup", "formatação",
+            "monitor", "teclado", "mouse", "headset", "periféricos", "webcam",
+            "notebook", "laptop", "desktop", "all-in-one", "servidor",
+            "upgrade", "atualização", "compatibilidade", "orçamento", "custo-benefício",
+            "montar", "configurar", "instalar", "substituir", "consertar",
+            "placa de som", "placa de rede", "usb", "hdmi", "displayport", "vga",
+            "led", "rgb", "iluminação", "fans", "ventilação", "airflow"
+          ];
+
+          const lowerMessage = message.toLowerCase();
+
+          // Verificar se a mensagem contém palavras-chave relacionadas a PC
+          return pcKeywords.some((keyword) =>
+            lowerMessage.includes(keyword.toLowerCase())
+          );
+        }
+
+        function addMessage(text, sender) {
+          const messageDiv = document.createElement("div");
+          messageDiv.classList.add("message");
+
+          if (sender === "user") {
+            messageDiv.classList.add("user-message");
+            messageDiv.textContent = text;
+          } else if (sender === "bot") {
+            messageDiv.classList.add("bot-message");
+            const formattedText = formatCodeBlocks(text);
+            messageDiv.innerHTML = formattedText;
+          } else if (sender === "amd") {
+            messageDiv.classList.add("amd-message");
+            messageDiv.innerHTML = text;
+          } else if (sender === "intel") {
+            messageDiv.classList.add("intel-message");
+            messageDiv.innerHTML = text;
+          } else if (sender === "warning") {
+            messageDiv.classList.add("warning-message");
+            messageDiv.innerHTML = text;
+          } else if (sender === "error") {
+            messageDiv.classList.add("error-message");
+            messageDiv.innerHTML = text;
+          }
+
+          chatBox.appendChild(messageDiv);
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function formatCodeBlocks(text) {
+          return text.replace(
+            /```(\w+)?\n([\s\S]*?)```/g,
+            function (match, language, code) {
+              return `<div class="code-block"><pre><code>${code.trim()}</code></pre></div>`;
+            }
+          );
+        }
+
+        function showTypingIndicator() {
+          const typingDiv = document.createElement("div");
+          typingDiv.classList.add("typing-indicator");
+          typingDiv.id = "typingIndicator";
+
+          const dotsDiv = document.createElement("div");
+          dotsDiv.classList.add("typing-dots");
+
+          for (let i = 0; i < 3; i++) {
+            const dot = document.createElement("div");
+            dot.classList.add("typing-dot");
+            dotsDiv.appendChild(dot);
+          }
+
+          typingDiv.appendChild(dotsDiv);
+          chatBox.appendChild(typingDiv);
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+          const typingIndicator = document.getElementById("typingIndicator");
+          if (typingIndicator) {
+            typingIndicator.remove();
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
